@@ -11,6 +11,7 @@ delantera va unida al gripper.
 | Avance | Contenido | Carpeta |
 |---|---|---|
 | 3 | Análisis cinemático | [`avance3_analisis_cinematico/`](avance3_analisis_cinematico) |
+| 4 | Análisis dinámico (Lagrange y Newton-Euler) | [`avance4_analisis_dinamico/`](avance4_analisis_dinamico) |
 
 ## Avance 3: análisis cinemático
 
@@ -91,3 +92,49 @@ Los datos se cambian en `parametros.py`.
   la banda define la solución.
 - Al derivar numéricamente la posición de P, el error frente a las expresiones
   analíticas es de 5×10⁻⁷ m/s en velocidad y 5×10⁻⁶ m/s² en aceleración.
+
+## Avance 4: análisis dinámico
+
+Usa la geometría, la maniobra y las aceleraciones del Avance 3 (importa
+`cinematica.py` de esa carpeta) para calcular el par del motor, las reacciones
+en los ejes y la fuerza que transmite la correa.
+
+```
+avance4_analisis_dinamico/
+├── datos_dinamica.py        masas e inercias (cámbialas aquí si tienes las de Inventor)
+├── dinamica.py              Lagrange (par del motor) y Newton-Euler (reacciones)
+├── estudio_dinamico.py      cálculo paso a paso en θ2 = 35°
+├── tabla_dinamica.py        resultados cada 30° y valores máximos
+├── graficas_dinamica.py     diagramas de cuerpo libre y curvas de par y fuerzas
+├── verificacion_dinamica.py Lagrange vs Newton-Euler y balance de trabajo y energía
+├── main.py                  ejecuta todo
+├── resultados/  figuras/  informe/
+```
+
+```bash
+cd avance4_analisis_dinamico
+python main.py
+```
+
+### Datos de masa (estimados, PLA)
+
+| Símbolo | Descripción | Valor |
+|---|---|---|
+| m2 | Brazo: dos barras y cuatro rodamientos 608 | 0.100 kg |
+| m_g, b_g | Gripper (polea delantera, eje, placa, actuador, dedos) | 0.150 kg, 60 mm delante de A |
+| m_c, b_c | Carga útil (Avance 1) | 0.200 kg, 125 mm delante de A |
+
+### Resultados principales
+
+- Ecuación de movimiento (Lagrange): `T2 = J·α2 + K·cos θ2`, con
+  J = I_O2 + m3·L² = 23.96×10⁻³ kg·m² y K = (m2/2 + m3)·L·g = 0.981 N·m.
+  Newton-Euler da el mismo par.
+- Par máximo de 1.057 N·m (10.8 kg·cm) con el brazo casi horizontal; después de
+  la vertical el motor frena (hasta −1.057 N·m). La potencia máxima es de 2.96 W.
+- Reacciones menores a 5 N en O2 y en A.
+- La correa lleva a la polea fija el momento del gripper: T_sup − T_inf entre
+  11.5 y 18.8 N, por lo que la pretensión debe ser mayor que 9.4 N.
+
+![Diagramas de cuerpo libre](avance4_analisis_dinamico/figuras/fig_dcl.png)
+
+![Par del motor y fuerzas](avance4_analisis_dinamico/figuras/fig_dinamica.png)

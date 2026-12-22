@@ -1,0 +1,197 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabla}
+\newcommand{\sen}{\operatorname{sen}}
+% \input primitivo: se puede usar dentro de un tabular
+\makeatletter\newcommand{\filasTabla}[1]{\@@input #1 }\makeatother
+\captionsetup{font=small,labelsep=colon}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\graphicspath{{../figuras/}}
+
+\input{../resultados/valores.tex}
+
+\begin{document}
+
+\begin{center}
+{\Large\textbf{Escuela Superior Politécnica del Litoral}}\\[2pt]
+Mecánica de Maquinaria -- PAO II 2026\\[8pt]
+{\large\textbf{AVANCE 4: ANÁLISIS DINÁMICO}}\\[6pt]
+Diego Pontón -- Joshua Vélez\\
+Profesor: Livinston Castro
+\end{center}
+
+\section{Modelo y datos}
+
+Se analiza el brazo con gripper paralelo al suelo de los avances anteriores. Del Avance 3 se
+toman la geometría ($L=0.250$~m, radio de polea $r=0.020$~m), la maniobra (recorrido de
+$300^\circ$ en 3~s con ley cicloidal) y las aceleraciones. Los cuerpos en movimiento son:
+
+\begin{itemize}
+\item \textbf{Eslabón 2, brazo:} gira alrededor de $O_2$. Se modela como una barra uniforme, con su
+centro de masa $G_2$ en $L/2$.
+\item \textbf{Eslabón 3, polea delantera, gripper y carga:} se traslada sin rotar
+($\omega_3=\alpha_3=0$), por lo que todos sus puntos tienen la aceleración $\mathbf{a}_A$ del
+centro de la polea.
+\end{itemize}
+
+Se desprecian la masa de la correa y la fricción en los rodamientos. Las masas de la
+Tabla~\ref{tab:masas} son estimaciones para piezas de PLA. El conjunto móvil sin carga suma
+\dmsin~kg, dentro del límite de 0.300~kg del Avance 1.
+
+\begin{table}[H]
+\centering
+\caption{Datos de masa. $b_g$ y $b_c$ son las distancias horizontales de cada centro de masa delante de $A$.}
+\label{tab:masas}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Símbolo & Descripción & Valor \\
+\midrule
+$m_2$ & Brazo: dos barras de PLA y cuatro rodamientos 608 & \dmdos~kg \\
+$I_{O2}=m_2L^2/3$ & Momento de inercia del brazo respecto de $O_2$ & $\dIOdos\times10^{-3}$~kg\,m$^2$ \\
+$m_g$, $b_g$ & Gripper: polea delantera, eje, placa, actuador y dedos & \dmg~kg, \dbg~mm \\
+$m_c$, $b_c$ & Carga útil (Avance 1) & \dmc~kg, \dbc~mm \\
+$m_3=m_g+m_c$ & Masa total del eslabón 3 & \dmtres~kg \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Ecuación de movimiento (Lagrange)}
+
+El sistema tiene un grado de libertad, con coordenada generalizada $\theta_2$. Como el eslabón 3
+no rota, su velocidad es la de $A$, $|\mathbf{v}_A|=L\dot\theta_2$. Las energías cinética y
+potencial son:
+\begin{gather}
+T=\tfrac12 I_{O2}\,\dot\theta_2^2+\tfrac12 m_3 L^2\dot\theta_2^2,\\
+V=m_2\,g\,\tfrac{L}{2}\sen\theta_2+m_3\,g\,(L\sen\theta_2+y_0),
+\end{gather}
+donde $y_0$ es la altura constante del centro de masa del eslabón 3 respecto de $A$. Con
+$\mathcal{L}=T-V$, la ecuación de Lagrange, cuya fuerza generalizada es el par del motor $T_2$, es
+\begin{equation}
+\frac{d}{dt}\!\left(\frac{\partial\mathcal{L}}{\partial\dot\theta_2}\right)-\frac{\partial\mathcal{L}}{\partial\theta_2}=T_2.
+\end{equation}
+Al resolver se obtiene:
+\begin{equation}
+T_2=J\,\alpha_2+K\cos\theta_2,\qquad J=I_{O2}+m_3L^2,\qquad K=\left(\tfrac{m_2}{2}+m_3\right)L\,g.
+\label{eq:lagrange}
+\end{equation}
+Con los datos, $J=\dJ\times10^{-3}$~kg\,m$^2$ y $K=\dK$~N\,m, que es el par necesario para
+sostener el brazo horizontal con la carga. La ecuación no tiene término en $\omega_2^2$, porque la
+aceleración normal de $A$ apunta hacia $O_2$ y no genera momento. El gripper actúa como una
+masa puntual en $A$: el momento de su peso respecto de $A$ lo toma la correa, no el motor
+(Sección~\ref{sec:ne}).
+
+\section{Reacciones (Newton-Euler)}
+\label{sec:ne}
+
+La Figura~\ref{fig:dcl} muestra los diagramas de cuerpo libre. $\mathbf{F}_A$ es la fuerza del
+brazo sobre el eslabón 3, $\mathbf{F}_{O2}$ la del eje fijo sobre el brazo, y $T_{sup}$ y $T_{inf}$
+las tensiones de los ramales de la correa.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{fig_dcl}
+\caption{Diagramas de cuerpo libre en una posición general del brazo.}
+\label{fig:dcl}
+\end{figure}
+
+\textbf{Eslabón 3} (traslación, $\alpha_3=0$). La suma de fuerzas y la de momentos respecto de $A$ son,
+con $\textstyle\sum m_ib_i=m_gb_g+m_cb_c$:
+\begin{align}
+&\mathbf{F}_A+\mathbf{F}_{correa}-m_3\,g\,\hat{j}=m_3\,\mathbf{a}_A
+&&\Rightarrow\quad \mathbf{F}_A=m_3(\mathbf{a}_A+g\,\hat{j}),\\
+&r\,(T_{sup}-T_{inf})-\textstyle\sum m_ib_i\,g=\sum m_ib_i\,a_{Ay}
+&&\Rightarrow\quad T_{sup}-T_{inf}=\frac{\sum m_ib_i\,(g+a_{Ay})}{r}.
+\end{align}
+Los ramales de la correa tiran a lo largo del brazo. Su pretensión solo comprime el brazo entre $A$ y
+$O_2$ y no genera momento respecto de $O_2$, por eso se separa de $\mathbf{F}_A$.
+
+\textbf{Eslabón 2} (rotación alrededor de $O_2$). La suma de fuerzas y la de momentos respecto de $O_2$ son:
+\begin{gather}
+\mathbf{F}_{O2}-\mathbf{F}_A-m_2\,g\,\hat{j}=m_2\,\mathbf{a}_{G2}
+\quad\Rightarrow\quad \mathbf{F}_{O2}=m_2(\mathbf{a}_{G2}+g\,\hat{j})+\mathbf{F}_A,\\
+T_2-(\mathbf{r}_A\times\mathbf{F}_A)\cdot\hat{k}-m_2\,g\,\tfrac{L}{2}\cos\theta_2=I_{O2}\,\alpha_2.
+\end{gather}
+Al reemplazar $\mathbf{F}_A$ y usar $(\mathbf{r}_A\times\mathbf{a}_A)\cdot\hat{k}=L^2\alpha_2$ (Avance 3),
+la última ecuación da exactamente la ecuación~\eqref{eq:lagrange}: los dos métodos coinciden.
+
+\section{Resultados}
+
+\textbf{Posición de estudio, $\theta_2=35^\circ$} ($t=\dt$~s, $\omega_2=\dw$~rad/s,
+$\alpha_2=\da$~rad/s$^2$, $\mathbf{a}_A=(\daAx,\ \daAy)$~m/s$^2$ y
+$\mathbf{a}_{G2}=(\daGx,\ \daGy)$~m/s$^2$, del Avance 3):
+\begin{align*}
+T_2&=(\dJdec)(\da)+(\dK)\cos35^\circ=\dTin+\dTgr=\dTdos~\text{N\,m},\\
+\mathbf{F}_A&=\dmtres\,[(\daAx,\ \daAy)+(0,\ 9.81)]=(\dFAx,\ \dFAy)~\text{N},\quad |\mathbf{F}_A|=\dFA~\text{N},\\
+\mathbf{F}_{O2}&=m_2(\mathbf{a}_{G2}+g\,\hat{j})+\mathbf{F}_A=(\dFOx,\ \dFOy)~\text{N},\quad |\mathbf{F}_{O2}|=\dFO~\text{N},\\
+T_{sup}-T_{inf}&=(\dmb)(\dgay)/\drm=\ddT~\text{N},\quad P=T_2\,\omega_2=\dP~\text{W}.
+\end{align*}
+
+\textbf{Todo el recorrido.} La Tabla~\ref{tab:res} y la Figura~\ref{fig:din} muestran los resultados
+de toda la maniobra:
+\begin{itemize}
+\item El par máximo es $T_2=\dTmax$~N\,m (\dTmaxkgcm~kg\,cm), con el brazo casi horizontal
+($\theta_2\approx\dthTmax^\circ$). La gravedad domina: la parte inercial no pasa de
+$J\alpha_{2,\max}=\dJamax$~N\,m.
+\item Después de la vertical, el par es negativo (hasta $\dTmin$~N\,m): el motor debe frenar el brazo.
+\item La potencia máxima es de \dPmax~W, y las reacciones no superan \dFOmax~N en $O_2$ ni \dFAmax~N en $A$.
+\item La correa transmite a la polea fija el momento del gripper, con $T_{sup}-T_{inf}$ entre \ddTmin\ y
+\ddTmax~N. Para que el ramal flojo no pierda tensión ni salte dientes, la pretensión debe ser
+mayor que \dpretension~N.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Resultados dinámicos cada $30^\circ$ de la maniobra.}
+\label{tab:res}
+\small
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$\theta_2$ [°] & $t$ [s] & $\omega_2$ [rad/s] & $\alpha_2$ [rad/s$^2$] & $T_2$ [N\,m] &
+$|\mathbf{F}_A|$ [N] & $|\mathbf{F}_{O2}|$ [N] & $T_{sup}-T_{inf}$ [N] \\
+\midrule
+\filasTabla{../resultados/tabla_dinamica.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.74\textwidth]{fig_dinamica}
+\caption{Par del motor (total, gravitacional e inercial) y fuerzas durante la maniobra. La línea
+punteada marca $\theta_2=35^\circ$.}
+\label{fig:din}
+\end{figure}
+
+\textbf{Verificación.} Con un script en Python se calculó el par por ambos métodos en toda la
+maniobra. La diferencia máxima fue de $\derrpar$~N\,m. Además, el trabajo del motor coincidió con
+el cambio de energía cinética y potencial, con una diferencia de $\derrenergia$~J. Los scripts están
+en la carpeta \texttt{avance4\_analisis\_dinamico} del repositorio:
+\begin{center}\footnotesize\url{https://github.com/diegoPonton/scripts-de-calculos-y-gr-ficas-mecanica-de-maquinaria-proyecto}\end{center}
+
+\section{Conclusiones}
+
+\begin{itemize}
+\item La ecuación de movimiento es $T_2=J\alpha_2+K\cos\theta_2$, con $J=\dJ\times10^{-3}$~kg\,m$^2$
+y $K=\dK$~N\,m. Lagrange y Newton-Euler dan el mismo resultado.
+\item El motor debe entregar al menos \dTmax~N\,m (\dTmaxkgcm~kg\,cm) a unas 33~rpm (\dPmax~W)
+y frenar el brazo cuando pasa la vertical. Estos son los requisitos para seleccionarlo.
+\item Las reacciones en los ejes son menores a 5~N, y la correa debe soportar una diferencia de tensión de
+hasta \ddTmax~N, con una pretensión mayor que \dpretension~N. Estos valores son la base del
+dimensionamiento del Avance 5.
+\end{itemize}
+
+\end{document}
